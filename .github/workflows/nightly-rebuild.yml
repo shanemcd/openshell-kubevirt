@@ -219,9 +219,9 @@ jobs:
           git config user.name "openshell-kubevirt-rebase[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/NVIDIA/NemoClaw.git
-          git fetch upstream main
+          git fetch upstream v0
           if [[ "$SHOULD_REBASE" == "true" ]]; then
-            if ! git rebase upstream/main; then
+            if ! git rebase upstream/v0; then
               echo "::error::Rebase conflict on NemoClaw vm-runtime-backend"
               git status
               git rebase --abort || true

@@ -39,6 +39,8 @@ class ImagePipelineTest(unittest.TestCase):
             workflow,
         )
         self.assertNotIn('--build-arg "OPENSHELL_SUPERVISOR_IMAGE=', workflow)
+        self.assertIn("git fetch upstream v0", workflow)
+        self.assertIn("git rebase upstream/v0", workflow)
 
 
 if __name__ == "__main__":
