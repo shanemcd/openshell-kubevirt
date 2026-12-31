@@ -1,13 +1,13 @@
 ## Variant: hermes-minimal — Hermes from NousResearch tarball (no NemoClaw).
 ## GHCR: hermes-minimal-bootc / hermes-minimal-kubevirt.
-## Build with OpenShell's docker-build-image.sh supervisor, then tag locally, e.g.:
-##   podman tag openshell/supervisor:dev localhost/openshell-supervisor:kubevirt
+## Build with OpenShell's docker-build-image.sh sandbox, then tag locally, e.g.:
+##   podman tag openshell/sandbox:dev localhost/openshell-sandbox:kubevirt
 ## ARG that feeds FROM must be declared before any FROM.
 ## Context: openshell-kubevirt/images/hermes/ (this file's directory).
 ##
 ## No nemoclaw-start, config seals, or MCP integrity guards. OpenShell still
 ## owns network-only sandboxing via openshell-sandbox + sandbox-workload.
-ARG OPENSHELL_SUPERVISOR_IMAGE=localhost/openshell-supervisor:kubevirt
+ARG OPENSHELL_SANDBOX_IMAGE=localhost/openshell-sandbox:kubevirt
 # Calver tag / pins — keep in sync with NVIDIA/NemoClaw agents/hermes/Dockerfile.base
 # when bumping Hermes (scripts/update-hermes-agent.sh there is the upstream source).
 ARG HERMES_VERSION=v2026.7.1
@@ -16,8 +16,8 @@ ARG HERMES_TARBALL_SHA256=ec8a380629cc2f3f2102dd92cad50c4ded706fe59c0e359a056811
 ARG HERMES_UV_EXTRAS="anthropic messaging web pty mcp"
 ARG UV_VERSION=0.11.8
 
-## Stage 1: supervisor binary source for COPY --from
-FROM ${OPENSHELL_SUPERVISOR_IMAGE} AS openshell-supervisor
+## Stage 1: sandbox binary source for COPY --from
+FROM ${OPENSHELL_SANDBOX_IMAGE} AS openshell-sandbox
 
 ## Stage 2: build Hermes on a normal Fedora rootfs.
 ## fedora-bootc has /root -> var/roothome (broken during container build), so
@@ -90,8 +90,8 @@ RUN python3.13 -m pip install --target=/opt/hermes/.venv/lib/python3.13/site-pac
 ## Stage 3: bootc VM image
 FROM quay.io/fedora/fedora-bootc:44
 
-# ── OpenShell sandbox supervisor (from supervisor container image) ────
-COPY --from=openshell-supervisor /openshell-supervisor /opt/openshell/bin/openshell-sandbox
+# ── OpenShell sandbox binary (from sandbox container image) ────
+COPY --from=openshell-sandbox /openshell-sandbox /opt/openshell/bin/openshell-sandbox
 RUN chmod 755 /opt/openshell/bin/openshell-sandbox && \
     ln -s /opt/openshell/bin/openshell-sandbox /openshell-sandbox && \
     mkdir -p /etc/openshell /etc/openshell-tls/client /sandbox /opt/data

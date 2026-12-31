@@ -57,7 +57,7 @@ Never set `OPENSHELL_GATEWAY_ENDPOINT` for CRC Hermes — it overrides gateway m
 |------------|---------|
 | `ghcr.io/shanemcd/agent-sandbox-controller:nightly` | Deploy `agent-sandbox-system/agent-sandbox-controller` |
 | `ghcr.io/shanemcd/openshell-gateway:nightly` | STS `openshell/openshell` |
-| `ghcr.io/shanemcd/openshell-supervisor:nightly` | Intermediate only (baked into bootc) |
+| `ghcr.io/shanemcd/openshell-sandbox:nightly` | Intermediate only (baked into bootc) |
 | `ghcr.io/shanemcd/nemoclaw-hermes:nightly` | Intermediate only (baked into nemoclaw bootc) |
 | `ghcr.io/shanemcd/hermes-sandbox-bootc:nightly` | NemoClaw variant OS image (input to containerDisk) |
 | `ghcr.io/shanemcd/hermes-sandbox-kubevirt:nightly` | NemoClaw containerDisk (variant testing) |

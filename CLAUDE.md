@@ -31,13 +31,13 @@ cp -n hermes.env.example hermes.env
 
 # NemoClaw variant (default GHCR names)
 podman build \
-  --build-arg OPENSHELL_SUPERVISOR_IMAGE=localhost/openshell-supervisor:kubevirt \
+  --build-arg OPENSHELL_SANDBOX_IMAGE=localhost/openshell-sandbox:kubevirt \
   -f Containerfile.nemoclaw \
   -t localhost/hermes-sandbox-bootc:latest .
 
 # Minimal variant (Hermes from pinned NousResearch tarball)
 podman build \
-  --build-arg OPENSHELL_SUPERVISOR_IMAGE=localhost/openshell-supervisor:kubevirt \
+  --build-arg OPENSHELL_SANDBOX_IMAGE=localhost/openshell-sandbox:kubevirt \
   -f Containerfile.minimal \
   -t localhost/hermes-minimal-bootc:latest .
 ```
