@@ -887,7 +887,7 @@ jobs:
           AUTHFILE="$(sudo find /root /home/runner -maxdepth 4 -name auth.json -path '*containers*' 2>/dev/null | head -1)"
           test -n "$AUTHFILE"
           sudo mkdir -p /tmp/bib-auth && sudo cp "$AUTHFILE" /tmp/bib-auth/auth.json
-          sudo podman run --rm --privileged --userns=host \
+          docker run --rm --privileged \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
@@ -1018,7 +1018,7 @@ jobs:
           AUTHFILE="$(sudo find /root /home/runner -maxdepth 4 -name auth.json -path '*containers*' 2>/dev/null | head -1)"
           test -n "$AUTHFILE"
           sudo mkdir -p /tmp/bib-auth && sudo cp "$AUTHFILE" /tmp/bib-auth/auth.json
-          sudo podman run --rm --privileged --userns=host \
+          docker run --rm --privileged \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
@@ -1193,7 +1193,7 @@ jobs:
           AUTHFILE="$(sudo find /root /home/runner -maxdepth 4 -name auth.json -path '*containers*' 2>/dev/null | head -1)"
           test -n "$AUTHFILE"
           sudo mkdir -p /tmp/bib-auth && sudo cp "$AUTHFILE" /tmp/bib-auth/auth.json
-          sudo podman run --rm --privileged --userns=host \
+          docker run --rm --privileged \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
