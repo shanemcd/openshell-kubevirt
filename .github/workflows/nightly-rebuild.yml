@@ -882,7 +882,7 @@ jobs:
           sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
           sudo podman pull "${{ env.REGISTRY }}/hermes-sandbox-bootc:nightly"
           sudo mkdir -p ./output
-          sudo podman run --rm --privileged \
+          sudo podman run --rm --privileged --userns=host \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
@@ -1008,7 +1008,7 @@ jobs:
           sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
           sudo podman pull "${{ env.REGISTRY }}/hermes-minimal-bootc:nightly"
           sudo mkdir -p ./output
-          sudo podman run --rm --privileged \
+          sudo podman run --rm --privileged --userns=host \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
@@ -1178,7 +1178,7 @@ jobs:
           sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
           sudo podman pull "${{ env.BOOTC_IMAGE }}:nightly"
           sudo mkdir -p ./output
-          sudo podman run --rm --privileged \
+          sudo podman run --rm --privileged --userns=host \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
