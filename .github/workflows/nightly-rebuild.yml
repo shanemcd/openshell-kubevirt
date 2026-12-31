@@ -867,14 +867,35 @@ jobs:
 
       - name: Build qcow2 with bootc-image-builder
         id: bib
-        uses: osbuild/bootc-image-builder-action@v0.0.2
-        with:
-          config-file: .github/bib-qcow2.toml
-          image: ${{ env.REGISTRY }}/hermes-sandbox-bootc:nightly
-          types: qcow2
-          rootfs: ext4
-          chown: ${{ env.USER_UID }}:${{ env.USER_GID }}
-          additional-args: --use-librepo=True
+        run: |
+          set -euo pipefail
+          # Manual replacement for osbuild/bootc-image-builder-action@v0.0.2:
+          # the action's `podman run --privileged --security-opt label=type:unconfined_t`
+          # now fails inside osbuild with
+          #   RuntimeError: mount: /run/osbuild/containers/storage: permission denied. (code: 32)
+          # on current GitHub runners. seccomp=unconfined + label=disable +
+          # SYS_ADMIN + /dev/fuse restore the mount capability osbuild needs.
+          # Replicates the action's workaround (storage.conf, pulls) first.
+          sudo rm -rf /var/lib/containers/storage
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "overlay"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' | sudo tee /etc/containers/storage.conf >/dev/null
+          sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
+          sudo podman pull "${{ env.REGISTRY }}/hermes-sandbox-bootc:nightly"
+          sudo mkdir -p ./output
+          sudo podman run --rm --privileged \
+            --security-opt label=disable \
+            --security-opt seccomp=unconfined \
+            --cap-add SYS_ADMIN \
+            --device /dev/fuse \
+            --volume /var/lib/containers/storage:/var/lib/containers/storage \
+            --volume ./output:/output \
+            --volume ".github/bib-qcow2.toml:/config.toml:ro" \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            build --output /output --chown "${{ env.USER_UID }}:${{ env.USER_GID }}" --rootfs ext4 --use-librepo=True --type qcow2 "${{ env.REGISTRY }}/hermes-sandbox-bootc:nightly"
+          QCOW2="$(find "$GITHUB_WORKSPACE/output" -name '*.qcow2' -type f | head -1)"
+          test -n "$QCOW2"
+          test -f "$QCOW2"
+          echo "qcow2-output-path=$QCOW2" >> "$GITHUB_OUTPUT"
 
       - name: Package and push hermes-sandbox-kubevirt
         id: build
@@ -972,14 +993,35 @@ jobs:
 
       - name: Build qcow2 with bootc-image-builder
         id: bib
-        uses: osbuild/bootc-image-builder-action@v0.0.2
-        with:
-          config-file: .github/bib-qcow2.toml
-          image: ${{ env.REGISTRY }}/hermes-minimal-bootc:nightly
-          types: qcow2
-          rootfs: ext4
-          chown: ${{ env.USER_UID }}:${{ env.USER_GID }}
-          additional-args: --use-librepo=True
+        run: |
+          set -euo pipefail
+          # Manual replacement for osbuild/bootc-image-builder-action@v0.0.2:
+          # the action's `podman run --privileged --security-opt label=type:unconfined_t`
+          # now fails inside osbuild with
+          #   RuntimeError: mount: /run/osbuild/containers/storage: permission denied. (code: 32)
+          # on current GitHub runners. seccomp=unconfined + label=disable +
+          # SYS_ADMIN + /dev/fuse restore the mount capability osbuild needs.
+          # Replicates the action's workaround (storage.conf, pulls) first.
+          sudo rm -rf /var/lib/containers/storage
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "overlay"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' | sudo tee /etc/containers/storage.conf >/dev/null
+          sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
+          sudo podman pull "${{ env.REGISTRY }}/hermes-minimal-bootc:nightly"
+          sudo mkdir -p ./output
+          sudo podman run --rm --privileged \
+            --security-opt label=disable \
+            --security-opt seccomp=unconfined \
+            --cap-add SYS_ADMIN \
+            --device /dev/fuse \
+            --volume /var/lib/containers/storage:/var/lib/containers/storage \
+            --volume ./output:/output \
+            --volume ".github/bib-qcow2.toml:/config.toml:ro" \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            build --output /output --chown "${{ env.USER_UID }}:${{ env.USER_GID }}" --rootfs ext4 --use-librepo=True --type qcow2 "${{ env.REGISTRY }}/hermes-minimal-bootc:nightly"
+          QCOW2="$(find "$GITHUB_WORKSPACE/output" -name '*.qcow2' -type f | head -1)"
+          test -n "$QCOW2"
+          test -f "$QCOW2"
+          echo "qcow2-output-path=$QCOW2" >> "$GITHUB_OUTPUT"
 
       - name: Package and push hermes-minimal-kubevirt
         id: build
@@ -1121,14 +1163,35 @@ jobs:
 
       - name: Build qcow2 with bootc-image-builder
         id: bib
-        uses: osbuild/bootc-image-builder-action@v0.0.2
-        with:
-          config-file: ${{ github.workspace }}/toolbox/openshell-kubevirt/bib-qcow2.toml
-          image: ${{ env.BOOTC_IMAGE }}:nightly
-          types: qcow2
-          rootfs: ext4
-          chown: ${{ env.USER_UID }}:${{ env.USER_GID }}
-          additional-args: --use-librepo=True
+        run: |
+          set -euo pipefail
+          # Manual replacement for osbuild/bootc-image-builder-action@v0.0.2:
+          # the action's `podman run --privileged --security-opt label=type:unconfined_t`
+          # now fails inside osbuild with
+          #   RuntimeError: mount: /run/osbuild/containers/storage: permission denied. (code: 32)
+          # on current GitHub runners. seccomp=unconfined + label=disable +
+          # SYS_ADMIN + /dev/fuse restore the mount capability osbuild needs.
+          # Replicates the action's workaround (storage.conf, pulls) first.
+          sudo rm -rf /var/lib/containers/storage
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "overlay"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' | sudo tee /etc/containers/storage.conf >/dev/null
+          sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
+          sudo podman pull "${{ env.BOOTC_IMAGE }}:nightly"
+          sudo mkdir -p ./output
+          sudo podman run --rm --privileged \
+            --security-opt label=disable \
+            --security-opt seccomp=unconfined \
+            --cap-add SYS_ADMIN \
+            --device /dev/fuse \
+            --volume /var/lib/containers/storage:/var/lib/containers/storage \
+            --volume ./output:/output \
+            --volume "${{ github.workspace }}/toolbox/openshell-kubevirt/bib-qcow2.toml:/config.toml:ro" \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            build --output /output --chown "${{ env.USER_UID }}:${{ env.USER_GID }}" --rootfs ext4 --use-librepo=True --type qcow2 "${{ env.BOOTC_IMAGE }}:nightly"
+          QCOW2="$(find "$GITHUB_WORKSPACE/output" -name '*.qcow2' -type f | head -1)"
+          test -n "$QCOW2"
+          test -f "$QCOW2"
+          echo "qcow2-output-path=$QCOW2" >> "$GITHUB_OUTPUT"
 
       - name: Package and push hermes-site-kubevirt
         working-directory: toolbox/openshell-kubevirt
