@@ -892,6 +892,7 @@ jobs:
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
             --device /dev/fuse \
+            --volume /var/lib/containers/storage:/var/lib/containers/storage \
             --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
             --volume ".github/bib-qcow2.toml:/config.toml:ro" \
@@ -1023,6 +1024,7 @@ jobs:
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
             --device /dev/fuse \
+            --volume /var/lib/containers/storage:/var/lib/containers/storage \
             --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
             --volume ".github/bib-qcow2.toml:/config.toml:ro" \
@@ -1198,6 +1200,7 @@ jobs:
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
             --device /dev/fuse \
+            --volume /var/lib/containers/storage:/var/lib/containers/storage \
             --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
             --volume "${{ github.workspace }}/toolbox/openshell-kubevirt/bib-qcow2.toml:/config.toml:ro" \
