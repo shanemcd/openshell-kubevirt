@@ -882,12 +882,17 @@ jobs:
           sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
           sudo podman pull "${{ env.REGISTRY }}/hermes-sandbox-bootc:nightly"
           sudo mkdir -p ./output
+          # sudo podman login writes auth.json under /root or $HOME depending on
+          # the runner's sudoers; locate it rather than guessing.
+          AUTHFILE="$(sudo find /root /home/runner -maxdepth 4 -name auth.json -path '*containers*' 2>/dev/null | head -1)"
+          test -n "$AUTHFILE"
+          sudo mkdir -p /tmp/bib-auth && sudo cp "$AUTHFILE" /tmp/bib-auth/auth.json
           sudo podman run --rm --privileged --userns=host \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
             --device /dev/fuse \
-            --volume "${HOME}/.config/containers:/root/.config/containers:ro" \
+            --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
             --volume ".github/bib-qcow2.toml:/config.toml:ro" \
             quay.io/centos-bootc/bootc-image-builder:latest \
@@ -1008,12 +1013,17 @@ jobs:
           sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
           sudo podman pull "${{ env.REGISTRY }}/hermes-minimal-bootc:nightly"
           sudo mkdir -p ./output
+          # sudo podman login writes auth.json under /root or $HOME depending on
+          # the runner's sudoers; locate it rather than guessing.
+          AUTHFILE="$(sudo find /root /home/runner -maxdepth 4 -name auth.json -path '*containers*' 2>/dev/null | head -1)"
+          test -n "$AUTHFILE"
+          sudo mkdir -p /tmp/bib-auth && sudo cp "$AUTHFILE" /tmp/bib-auth/auth.json
           sudo podman run --rm --privileged --userns=host \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
             --device /dev/fuse \
-            --volume "${HOME}/.config/containers:/root/.config/containers:ro" \
+            --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
             --volume ".github/bib-qcow2.toml:/config.toml:ro" \
             quay.io/centos-bootc/bootc-image-builder:latest \
@@ -1178,12 +1188,17 @@ jobs:
           sudo podman pull quay.io/centos-bootc/bootc-image-builder:latest
           sudo podman pull "${{ env.BOOTC_IMAGE }}:nightly"
           sudo mkdir -p ./output
+          # sudo podman login writes auth.json under /root or $HOME depending on
+          # the runner's sudoers; locate it rather than guessing.
+          AUTHFILE="$(sudo find /root /home/runner -maxdepth 4 -name auth.json -path '*containers*' 2>/dev/null | head -1)"
+          test -n "$AUTHFILE"
+          sudo mkdir -p /tmp/bib-auth && sudo cp "$AUTHFILE" /tmp/bib-auth/auth.json
           sudo podman run --rm --privileged --userns=host \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
             --cap-add SYS_ADMIN \
             --device /dev/fuse \
-            --volume "${HOME}/.config/containers:/root/.config/containers:ro" \
+            --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
             --volume "${{ github.workspace }}/toolbox/openshell-kubevirt/bib-qcow2.toml:/config.toml:ro" \
             quay.io/centos-bootc/bootc-image-builder:latest \
