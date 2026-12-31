@@ -545,8 +545,10 @@ jobs:
             echo "image_ref=${IMAGE}:kubevirt" >> "$GITHUB_OUTPUT"
           fi
 
+  # The guest systemd scripts use the pre-RFC-0012 sandbox CLI. Newer
+  # upstream sandbox binaries require driver-staged boundary.json/TLS files.
   build-openshell-sandbox:
-    needs: [meta, rebases, rebase-openshell]
+    needs: [meta, rebases]
     if: needs.meta.outputs.push_images == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -556,8 +558,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/OpenShell
-          ref: ${{ needs.rebase-openshell.outputs.sha }}
+          repository: NVIDIA/OpenShell
+          ref: d95bab54367b9af50c400504a83a68192e4b01e6
           path: src
           fetch-depth: 0
 
@@ -588,7 +590,7 @@ jobs:
         id: build
         env:
           DATE: ${{ needs.meta.outputs.date }}
-          SHA: ${{ needs.rebase-openshell.outputs.sha }}
+          SHA: d95bab54367b9af50c400504a83a68192e4b01e6
           DOCKER_PLATFORM: linux/amd64
           MISE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

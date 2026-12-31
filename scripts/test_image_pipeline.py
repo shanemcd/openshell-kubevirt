@@ -41,6 +41,8 @@ class ImagePipelineTest(unittest.TestCase):
         self.assertNotIn('--build-arg "OPENSHELL_SUPERVISOR_IMAGE=', workflow)
         self.assertIn("git fetch upstream v0", workflow)
         self.assertIn("git rebase upstream/v0", workflow)
+        self.assertIn("repository: NVIDIA/OpenShell", workflow)
+        self.assertIn("ref: d95bab54367b9af50c400504a83a68192e4b01e6", workflow)
 
 
 if __name__ == "__main__":
