@@ -890,8 +890,6 @@ jobs:
           docker run --rm --privileged \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
-            --cap-add SYS_ADMIN \
-            --device /dev/fuse \
             --volume /var/lib/containers/storage:/var/lib/containers/storage \
             --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
@@ -1022,8 +1020,6 @@ jobs:
           docker run --rm --privileged \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
-            --cap-add SYS_ADMIN \
-            --device /dev/fuse \
             --volume /var/lib/containers/storage:/var/lib/containers/storage \
             --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
@@ -1198,8 +1194,6 @@ jobs:
           docker run --rm --privileged \
             --security-opt label=disable \
             --security-opt seccomp=unconfined \
-            --cap-add SYS_ADMIN \
-            --device /dev/fuse \
             --volume /var/lib/containers/storage:/var/lib/containers/storage \
             --volume /tmp/bib-auth:/root/.config/containers:ro \
             --volume ./output:/output \
