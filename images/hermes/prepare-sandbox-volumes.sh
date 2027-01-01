@@ -13,6 +13,10 @@
 # disks do not hot-refresh.
 set -euo pipefail
 
+# bootc mounts the root read-only; the OpenShell state hierarchy needs a
+# writable root before the metadata and bootstrap directories are staged.
+mount -o remount,rw / || true
+
 sysctl -q -w kernel.printk="3 4 1 7" 2>/dev/null || true
 
 META_SERIAL="${SANDBOX_META_SERIAL:-sandboxmeta}"
