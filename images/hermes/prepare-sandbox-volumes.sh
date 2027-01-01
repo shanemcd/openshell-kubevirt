@@ -82,20 +82,24 @@ mount_sandbox_meta() {
   mount_ro_stage "$device" "$stage"
   mkdir -p "$META_DEST"
   if [ -f "$stage/env" ]; then
-    install -m 0600 "$stage/env" "${META_DEST}/env"
+      cp -f "$stage/env" "${META_DEST}/env"
+      chmod 0600 "${META_DEST}/env"
   elif [ -f "$stage/..data/env" ]; then
-    install -m 0600 "$stage/..data/env" "${META_DEST}/env"
+      cp -f "$stage/..data/env" "${META_DEST}/env"
+      chmod 0600 "${META_DEST}/env"
   else
-    echo "sandbox meta disk missing env" >&2
-    return 1
+      echo "sandbox meta disk missing env" >&2
+      return 1
   fi
   if [ -f "$stage/volumes.json" ]; then
-    install -m 0644 "$stage/volumes.json" "${META_DEST}/volumes.json"
+      cp -f "$stage/volumes.json" "${META_DEST}/volumes.json"
+      chmod 0644 "${META_DEST}/volumes.json"
   elif [ -f "$stage/..data/volumes.json" ]; then
-    install -m 0644 "$stage/..data/volumes.json" "${META_DEST}/volumes.json"
+      cp -f "$stage/..data/volumes.json" "${META_DEST}/volumes.json"
+      chmod 0644 "${META_DEST}/volumes.json"
   else
-    echo "sandbox meta disk missing volumes.json" >&2
-    return 1
+      echo "sandbox meta disk missing volumes.json" >&2
+      return 1
   fi
   # Relabel so services can read under /etc.
   if command -v restorecon >/dev/null 2>&1; then
