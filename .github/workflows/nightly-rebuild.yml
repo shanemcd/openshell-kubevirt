@@ -455,6 +455,8 @@ jobs:
     outputs:
       image_ref: ${{ steps.capture.outputs.image_ref }}
       image_digest: ${{ steps.capture.outputs.image_digest }}
+      sandbox_image_ref: ${{ steps.capture.outputs.sandbox_image_ref }}
+      sandbox_image_digest: ${{ steps.capture.outputs.sandbox_image_digest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -485,7 +487,7 @@ jobs:
           prefix-key: v1-rust
           cache-on-failure: true
 
-      - name: Stage supervisor binary and push image
+      - name: Stage supervisor and sandbox binaries and push images
         working-directory: src
         id: build
         env:
@@ -499,6 +501,7 @@ jobs:
           TAG="sha-${SHORT}"
           mise install --locked
           DOCKER_PLATFORM=linux/amd64 tasks/scripts/stage-prebuilt-binaries.sh supervisor
+          DOCKER_PLATFORM=linux/amd64 tasks/scripts/stage-prebuilt-binaries.sh sandbox
           # OpenShell prefers podman when present; GHA cache (type=gha) needs docker buildx.
           IMAGE_REGISTRY="${REGISTRY}" \
           IMAGE_TAG="${TAG}" \
@@ -515,12 +518,28 @@ jobs:
               -t "${REGISTRY}/openshell-supervisor:${t}" \
               "$SRC"
           done
+          IMAGE_REGISTRY="${REGISTRY}" \
+          IMAGE_TAG="${TAG}" \
+          DOCKER_PLATFORM=linux/amd64 \
+          DOCKER_PUSH=1 \
+          CI=1 \
+          CONTAINER_ENGINE=docker \
+            tasks/scripts/docker-build-image.sh sandbox \
+              --cache-from type=gha,scope=openshell-sandbox \
+              --cache-to type=gha,mode=max,scope=openshell-sandbox
+          SANDBOX_SRC="${REGISTRY}/sandbox:${TAG}"
+          for t in nightly "${DATE}" "${TAG}" kubevirt; do
+            docker buildx imagetools create \
+              -t "${REGISTRY}/openshell-sandbox:${t}" \
+              "$SANDBOX_SRC"
+          done
 
       - name: Capture image digest
         id: capture
         if: always()
         env:
           IMAGE: "${{ env.REGISTRY }}/openshell-supervisor"
+          SANDBOX_IMAGE: "${{ env.REGISTRY }}/openshell-sandbox"
           DATE: ${{ needs.meta.outputs.date }}
         run: |
           set -euo pipefail
@@ -543,6 +562,23 @@ jobs:
             echo "image_ref=${IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
           else
             echo "image_ref=${IMAGE}:kubevirt" >> "$GITHUB_OUTPUT"
+          fi
+          SANDBOX_DIGEST=""
+          for tag in "${DATE}" nightly kubevirt; do
+            SANDBOX_DIGEST=$($CRANE_BIN digest "${SANDBOX_IMAGE}:${tag}" 2>/dev/null) || true
+            if [[ -n "$SANDBOX_DIGEST" ]]; then
+              break
+            fi
+          done
+          if [[ -z "${SANDBOX_DIGEST:-}" ]]; then
+            SANDBOX_DIGEST=$(docker buildx imagetools inspect "${SANDBOX_IMAGE}:kubevirt" \
+              2>/dev/null | awk '/^Digest:/ { print $2; exit }') || true
+          fi
+          echo "sandbox_image_digest=${SANDBOX_DIGEST}" >> "$GITHUB_OUTPUT"
+          if [[ -n "${SANDBOX_DIGEST:-}" ]]; then
+            echo "sandbox_image_ref=${SANDBOX_IMAGE}@${SANDBOX_DIGEST}" >> "$GITHUB_OUTPUT"
+          else
+            echo "sandbox_image_ref=${SANDBOX_IMAGE}:kubevirt" >> "$GITHUB_OUTPUT"
           fi
 
   build-nemoclaw-hermes:
@@ -701,7 +737,7 @@ jobs:
             --push \
             --cache-from type=gha,scope=hermes-sandbox-bootc \
             --cache-to type=gha,mode=max,scope=hermes-sandbox-bootc \
-            --build-arg "OPENSHELL_SUPERVISOR_IMAGE=${REGISTRY}/openshell-supervisor:nightly" \
+            --build-arg "OPENSHELL_SANDBOX_IMAGE=${{ needs.build-openshell-supervisor.outputs.sandbox_image_ref }}" \
             -t "${IMAGE}:nightly" \
             -t "${IMAGE}:${DATE}" \
             -t "${IMAGE}:sha-${SHORT}" \
@@ -796,7 +832,7 @@ jobs:
             --push \
             --cache-from type=gha,scope=hermes-minimal-bootc \
             --cache-to type=gha,mode=max,scope=hermes-minimal-bootc \
-            --build-arg "OPENSHELL_SUPERVISOR_IMAGE=${REGISTRY}/openshell-supervisor:nightly" \
+            --build-arg "OPENSHELL_SANDBOX_IMAGE=${{ needs.build-openshell-supervisor.outputs.sandbox_image_ref }}" \
             -t "${IMAGE}:nightly" \
             -t "${IMAGE}:${DATE}" \
             -t "${IMAGE}:sha-${SHORT}" \

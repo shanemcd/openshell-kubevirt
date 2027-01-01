@@ -4,20 +4,20 @@
 ##   podman tag openshell/supervisor:dev localhost/openshell-supervisor:kubevirt
 ## ARG that feeds FROM must be declared before any FROM.
 ## Context: openshell-kubevirt/images/hermes/ (this file's directory).
-ARG OPENSHELL_SUPERVISOR_IMAGE=localhost/openshell-supervisor:kubevirt
+ARG OPENSHELL_SANDBOX_IMAGE=localhost/openshell-sandbox:kubevirt
 
 ## Stage 1: NemoClaw Hermes built from shanemcd/NemoClaw kubevirt-sidecar.
 ## Do not use nemoclaw-hermes-configured.
 FROM localhost/nemoclaw-hermes:kubevirt AS nemoclaw
 
 ## Stage 2: supervisor binary source for COPY --from
-FROM ${OPENSHELL_SUPERVISOR_IMAGE} AS openshell-supervisor
+FROM ${OPENSHELL_SANDBOX_IMAGE} AS openshell-sandbox
 
 ## Stage 3: bootc VM image
 FROM quay.io/fedora/fedora-bootc:44
 
 # ── OpenShell sandbox supervisor (from supervisor container image) ────
-COPY --from=openshell-supervisor /openshell-supervisor /opt/openshell/bin/openshell-sandbox
+COPY --from=openshell-sandbox /openshell-sandbox /opt/openshell/bin/openshell-sandbox
 RUN chmod 755 /opt/openshell/bin/openshell-sandbox && \
     ln -s /opt/openshell/bin/openshell-sandbox /openshell-sandbox && \
     mkdir -p /etc/openshell /etc/openshell-tls/client /sandbox /opt/data
