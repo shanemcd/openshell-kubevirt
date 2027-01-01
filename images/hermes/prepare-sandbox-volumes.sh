@@ -19,7 +19,7 @@ sysctl -q -w kernel.printk="3 4 1 7" 2>/dev/null || true
 sysctl -q -w net.ipv4.ip_unprivileged_port_start=0 2>/dev/null || true
 # systemd-resolved owns 127.0.0.53:53 by default; OpenShell's DNS relay needs
 # that exact address for its capability-free probe and mediation.
-systemctl disable --now systemd-resolved.service 2>/dev/null || true
+systemctl mask --now systemd-resolved.service 2>/dev/null || true
 
 META_SERIAL="${SANDBOX_META_SERIAL:-sandboxmeta}"
 META_DEST="${SANDBOX_META_MOUNT:-/run/sandbox-meta}"
