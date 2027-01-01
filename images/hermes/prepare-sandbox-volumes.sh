@@ -14,6 +14,9 @@
 set -euo pipefail
 
 sysctl -q -w kernel.printk="3 4 1 7" 2>/dev/null || true
+# The capability-free boundary binds the DNS relay on 127.0.0.53:53 after
+# dropping privileges, so the guest must allow unprivileged low ports.
+sysctl -q -w net.ipv4.ip_unprivileged_port_start=0 2>/dev/null || true
 
 META_SERIAL="${SANDBOX_META_SERIAL:-sandboxmeta}"
 META_DEST="${SANDBOX_META_MOUNT:-/run/sandbox-meta}"
