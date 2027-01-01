@@ -14,7 +14,7 @@ FROM localhost/nemoclaw-hermes:kubevirt AS nemoclaw
 FROM ${OPENSHELL_SANDBOX_IMAGE} AS openshell-sandbox
 
 ## Stage 3: bootc VM image
-FROM quay.io/fedora/fedora-bootc:44
+FROM quay.io/fedora/fedora:44
 
 # ── OpenShell sandbox supervisor (from supervisor container image) ────
 COPY --from=openshell-sandbox /openshell-sandbox /opt/openshell/bin/openshell-sandbox
