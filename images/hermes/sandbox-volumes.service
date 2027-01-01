@@ -7,6 +7,8 @@ Before=openshell-sandbox.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+StandardOutput=append:/run/sandbox-volumes.log
+StandardError=append:/run/sandbox-volumes.log
 ExecStart=/usr/local/lib/openshell/prepare-sandbox-volumes.sh
 
 [Install]
