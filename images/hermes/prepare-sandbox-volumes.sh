@@ -16,7 +16,7 @@ set -euo pipefail
 sysctl -q -w kernel.printk="3 4 1 7" 2>/dev/null || true
 
 META_SERIAL="${SANDBOX_META_SERIAL:-sandboxmeta}"
-META_DEST="${SANDBOX_META_MOUNT:-/etc/sandbox}"
+META_DEST="${SANDBOX_META_MOUNT:-/run/sandbox-meta}"
 VOLUMES_JSON="${SANDBOX_VOLUMES_JSON:-${META_DEST}/volumes.json}"
 STAGE_ROOT="${SANDBOX_STAGE_ROOT:-/run/sandbox-disks}"
 

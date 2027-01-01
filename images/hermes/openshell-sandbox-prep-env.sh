@@ -3,7 +3,7 @@
 # Runs as ExecStartPre for openshell-sandbox.service.
 set -euo pipefail
 
-ENV_FILE="${SANDBOX_ENV_FILE:-/etc/sandbox/env}"
+ENV_FILE="${SANDBOX_ENV_FILE:-/run/sandbox-meta/env}"
 TOKEN_PATH="${OPENSHELL_SANDBOX_TOKEN_PATH:-/etc/openshell/auth/sandbox.jwt}"
 TLS_DIR="${OPENSHELL_TLS_DIR:-/etc/openshell-tls/client}"
 DROPIN_DIR=/run/openshell

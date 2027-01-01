@@ -35,10 +35,10 @@ if [ "${SANDBOX_WORKLOAD_IN_NETNS:-}" = "1" ]; then
     log "note: $PROVIDER_ENV missing; relying on Hermes .env placeholders + proxy rewrite"
   fi
   # Create-time literals (Signal account, etc.) live in the sandbox env file.
-  if [ -f /etc/sandbox/env ]; then
+  if [ -f /run/sandbox-meta/env ]; then
     set -a
     # shellcheck disable=SC1091
-    . /etc/sandbox/env
+    . /run/sandbox-meta/env
     set +a
   fi
 

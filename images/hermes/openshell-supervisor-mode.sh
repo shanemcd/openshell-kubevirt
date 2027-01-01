@@ -9,7 +9,7 @@
 # Persist across recreate with create --env SUPERVISOR_MODE=network (or omit for combined).
 set -euo pipefail
 
-ENV_FILE="${SANDBOX_ENV_FILE:-/etc/sandbox/env}"
+ENV_FILE="${SANDBOX_ENV_FILE:-/run/sandbox-meta/env}"
 
 usage() {
   cat <<'EOF' >&2
