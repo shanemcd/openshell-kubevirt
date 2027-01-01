@@ -21,6 +21,6 @@ done
 # clears capabilities, and consumes the driver-staged boundary config.
 SANDBOX_UID="${OPENSHELL_SANDBOX_UID:-10001}"
 SANDBOX_GID="${OPENSHELL_SANDBOX_GID:-10001}"
-BOOTSTRAP="${OPENSHELL_SANDBOX_BOOTSTRAP:-/.openshell/state/bootstrap/boundary.json}"
+BOOTSTRAP="${OPENSHELL_SANDBOX_BOOTSTRAP:-/run/.openshell/state/bootstrap/boundary.json}"
 exec /opt/openshell/bin/openshell-sandbox launch-capability-free \
   "$SANDBOX_UID" "$SANDBOX_GID" "$BOOTSTRAP"
